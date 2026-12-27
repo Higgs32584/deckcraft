@@ -32,6 +32,7 @@ mod platform_dir;
 mod process_identity;
 mod profile_root;
 mod start_failure;
+mod texel_guard;
 
 use std::sync::{Arc, OnceLock};
 
@@ -434,6 +435,9 @@ fn main() -> eframe::Result {
         Box::new(move |cc| {
             let ctx = &cc.egui_ctx;
             let _ = context.set(ctx.clone());
+            if let Some(gpu) = &cc.wgpu_render_state {
+                texel_guard::install(ctx, &gpu.adapter.get_info());
+            }
             #[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "openbsd", target_os = "netbsd", target_os = "dragonfly"))]
             let window_system = embed::listed_monitors(cc);
             #[cfg(not(any(target_os = "linux", target_os = "freebsd", target_os = "openbsd", target_os = "netbsd", target_os = "dragonfly")))]
